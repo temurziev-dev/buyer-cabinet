@@ -15,7 +15,7 @@ const replay = (order: Order, ...events: OrderEvent[]): Order => events.reduce(a
 const matchingTitle = (order: Order): string =>
   `Подбор, ${formatProgress(matchedItems(order).length, order.items.length)}`
 
-// Каждое состояние получено событиями из предыдущего, поэтому невозможных среди них нет.
+// Каждое состояние получено из предыдущего теми же событиями, которые двигают заявку.
 const matching = replay(
   receivedOrder,
   { type: 'matchingStarted' },

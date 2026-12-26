@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
+import { scenarios } from './demo/scenarios'
 
 // В jsdom нет прокрутки.
 vi.stubGlobal('scrollTo', vi.fn())
@@ -121,20 +122,46 @@ describe('другие этапы', () => {
   it('этап выбирается в меню и попадает в адрес', async () => {
     const user = userEvent.setup()
     openState()
-    await user.click(screen.getByRole('button', { name: 'Согласование', hidden: true }))
+    const menu = screen.getByRole('group')
+    await user.click(screen.getByText('Другие этапы'))
+    expect(menu).toHaveAttribute('open')
+    await user.click(within(menu).getByRole('button', { name: 'Согласование' }))
+    expect(menu).not.toHaveAttribute('open')
     expect(status()).toHaveTextContent('Заказать без № 10?')
     expect(window.location.search).toBe('?state=approval')
   })
 })
 
-it('деталь на чертеже ведёт к своей строке и подписана, пока на ней фокус', async () => {
-  const user = userEvent.setup()
+describe('меню этапов с клавиатуры', () => {
+  it('закрывается по Escape и возвращает фокус на кнопку', async () => {
+    const user = userEvent.setup()
+    openState()
+    const toggle = screen.getByText('Другие этапы')
+    await user.click(toggle)
+    await user.tab()
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('group')).not.toHaveAttribute('open')
+    expect(toggle).toHaveFocus()
+  })
+
+  it('закрывается, когда фокус уходит дальше по странице', async () => {
+    const user = userEvent.setup()
+    openState()
+    await user.click(screen.getByText('Другие этапы'))
+    for (const _ of scenarios) await user.tab()
+    expect(screen.getByRole('group')).toHaveAttribute('open')
+    await user.tab()
+    expect(screen.getByRole('group')).not.toHaveAttribute('open')
+  })
+})
+
+it('деталь на чертеже ведёт к своей строке и подписана, пока на ней фокус', () => {
   openState()
   const drawing = within(screen.getByRole('figure'))
   const valve = drawing.getByRole('link', { name: 'Клапан обратный DN110' })
   expect(valve).toHaveAttribute('href', '#item-9')
   expect(drawing.queryByText('Клапан обратный DN110')).not.toBeInTheDocument()
 
-  while (document.activeElement !== valve) await user.tab()
+  act(() => valve.focus())
   expect(drawing.getByText('Клапан обратный DN110')).toBeInTheDocument()
 })
