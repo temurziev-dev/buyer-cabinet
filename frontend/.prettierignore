@@ -1,0 +1,5 @@
+dist
+package-lock.json
+
+# Файл заказчика хранится без изменений
+src/demo/order.json
