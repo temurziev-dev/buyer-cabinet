@@ -5,18 +5,15 @@ import { findScenario, scenarioOf } from './scenarios'
 
 const PARAM = 'state'
 
-const scenarioFromUrl = () => findScenario(new URLSearchParams(window.location.search).get(PARAM))
+const orderFromUrl = (): Order =>
+  findScenario(new URLSearchParams(window.location.search).get(PARAM)).order
 
 /** Держит учебную заявку. У каждого состояния своя ссылка, «Назад» возвращает предыдущее. */
 export function useDemoOrder() {
-  const [order, setOrder] = useState(() => scenarioFromUrl().order)
+  const [order, setOrder] = useState(orderFromUrl)
 
   useEffect(() => {
-    const restore = () => {
-      const scenario = scenarioFromUrl()
-      // Переход к строке списка тоже попадает в историю, но заявка при этом не меняется.
-      setOrder((current) => (scenarioOf(current) === scenario ? current : scenario.order))
-    }
+    const restore = () => setOrder(orderFromUrl())
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
   }, [])

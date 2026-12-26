@@ -45,7 +45,7 @@ function moveStage(order: Order, event: StageEvent): Order {
   if (event === 'decisionReopened' && order.invoice?.isPaid) {
     throw new Error('После оплаты состав заказа уже не меняется')
   }
-  return { ...order, stage: to, isSearchResumed: event === 'searchResumed' }
+  return { ...order, stage: to }
 }
 
 const withOffers = (items: Order['items'], offers: ReadonlyMap<number, Offer>) =>

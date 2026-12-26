@@ -82,7 +82,7 @@ describe('решение покупателя', () => {
     openState('approval')
     await user.click(button(/^Искать дальше$/))
     expect(status()).toHaveTextContent('Подобрали 9 из 10')
-    expect(screen.getByText(/^Снова ищем/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Ещё ищем' })).toBeInTheDocument()
     expect(screen.getByText('131 786 ₽')).toBeInTheDocument()
   })
 

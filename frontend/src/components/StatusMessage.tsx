@@ -29,7 +29,7 @@ export function StatusMessage({ order, onDecide }: StatusMessageProps) {
           title={`Подобрали ${formatProgress(matched.length, order.items.length)}`}
           action={<NothingToDo />}
         >
-          <SearchStatus missing={missing} isResumed={order.isSearchResumed} />
+          <SearchStatus missing={missing} />
         </Message>
       )
     case 'approval':
@@ -82,13 +82,13 @@ function Message({ title, children, action }: MessageProps) {
   )
 }
 
-function SearchStatus({ missing, isResumed }: { missing: OrderItem[]; isResumed: boolean }) {
+function SearchStatus({ missing }: { missing: OrderItem[] }) {
   const [first] = missing
   if (!first) return 'Готовим заказ на согласование.'
   if (missing.length > 1) return `Ищем остальные ${missing.length}.`
   return (
     <>
-      {isResumed ? 'Снова' : 'Ещё'} ищем{' '}
+      Ещё ищем{' '}
       <a href={itemLink(first.id)} className="text-ink underline underline-offset-3">
         {formatNumbers(missing)}
       </a>

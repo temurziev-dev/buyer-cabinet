@@ -36,8 +36,6 @@ export interface Order {
   number: string
   payer: Payer
   stage: Stage
-  /** Покупатель попросил искать дальше, хотя поставщик предлагал заказать без позиции. */
-  isSearchResumed: boolean
   items: readonly OrderItem[]
   invoice: Invoice | null
 }

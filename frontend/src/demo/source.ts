@@ -16,7 +16,6 @@ export const receivedOrder: Order = {
   number: source.number,
   payer: source.payer,
   stage: 'received',
-  isSearchResumed: false,
   items: source.items.map(({ id, clientName, quantity, unit }) => ({
     id,
     clientName,

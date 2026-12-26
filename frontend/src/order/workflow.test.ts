@@ -15,7 +15,6 @@ const orderAt = (stage: Stage, changes: Partial<Order> = {}): Order => ({
   number: '1',
   payer: { name: '', inn: '', kpp: '', address: '', email: '' },
   stage,
-  isSearchResumed: false,
   items: [
     { ...pipe, offer: pipeOffer },
     { ...tee, offer: null },
@@ -56,12 +55,6 @@ describe('решения покупателя', () => {
       expect(items).toEqual(order.items)
       expect(invoice).toEqual(order.invoice)
     }
-  })
-
-  it('поиск помечается повторным, пока поставщик снова не попросит согласовать заказ', () => {
-    const resumed = decide(orderAt('approval'), 'searchResumed')
-    expect(resumed.isSearchResumed).toBe(true)
-    expect(applyEvent(resumed, { type: 'approvalRequested' }).isSearchResumed).toBe(false)
   })
 
   it('после оплаты передумать нельзя', () => {
