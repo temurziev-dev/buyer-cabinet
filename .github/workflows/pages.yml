@@ -1,0 +1,90 @@
+name: Buyer portal
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      index_hash: ${{ steps.digest.outputs.hash }}
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - id: digest
+        run: echo "hash=$(sha256sum dist/index.html | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Check page and invoice under a subpath
+        run: |
+          npm ci --prefix ../scripts
+          mkdir -p "$RUNNER_TEMP/site/preview"
+          cp -R dist/. "$RUNNER_TEMP/site/preview/"
+          python3 -m http.server 8173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8173/preview/ -o /dev/null
+          node ../scripts/check-pages.js http://127.0.0.1:8173/preview/
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  verify:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci --prefix scripts
+      - name: Verify public HTTPS page and invoice
+        env:
+          INDEX_HASH: ${{ needs.build.outputs.index_hash }}
+          SITE: ${{ needs.deploy.outputs.url }}
+        run: |
+          for attempt in 1 2 3 4; do
+            node scripts/check-pages.js "$SITE" && exit 0
+            sleep 10
+          done
+          exit 1

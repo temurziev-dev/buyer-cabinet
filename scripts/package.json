@@ -1,0 +1,11 @@
+{
+  "name": "pages-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node check-pages.js"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
