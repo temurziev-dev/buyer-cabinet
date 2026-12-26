@@ -100,7 +100,7 @@ describe('другие этапы', () => {
   it('до подбора нет ни сумм, ни счёта', () => {
     openState('received')
     expect(status()).toHaveTextContent('Заявка принята')
-    expect(screen.getByText('Появится после подбора')).toBeInTheDocument()
+    expect(screen.getByText('Ещё не выставлен')).toBeInTheDocument()
     expect(document.body).not.toHaveTextContent('₽')
     expect(screen.queryByRole('link', { name: 'Скачать счёт' })).not.toBeInTheDocument()
   })

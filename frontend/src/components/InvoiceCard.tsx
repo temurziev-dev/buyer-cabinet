@@ -22,7 +22,7 @@ export function InvoiceCard({ className, order }: InvoiceCardProps) {
         )}
       >
         <InvoiceStatus>Счёт</InvoiceStatus>
-        <p className="mt-2.5 text-2xl leading-tight font-semibold">Появится после подбора</p>
+        <p className="mt-2.5 text-2xl leading-tight font-semibold">Ещё не выставлен</p>
       </section>
     )
   }
@@ -79,7 +79,7 @@ function InvoiceStatus({ isPaid = false, children }: { isPaid?: boolean; childre
 /** Что нужно знать о сумме прямо сейчас. */
 function noteFor(order: Order): string {
   const missing = missingItems(order)
-  if (!order.invoice) return 'Счёт будет после подбора.'
+  if (!order.invoice) return 'Счёт ещё не выставлен.'
   if (order.invoice.isPaid) return 'В учебном PDF отметки об оплате нет.'
   if (order.stage === 'approval') return 'До оплаты можно передумать.'
   if (order.stage === 'confirmed') return 'Это демо, платить не нужно.'
