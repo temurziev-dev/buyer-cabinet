@@ -25,6 +25,7 @@ export type OrderEvent =
 export function applyEvent(order: Order, event: OrderEvent): Order {
   switch (event.type) {
     case 'invoiceIssued':
+      if (order.invoice) throw new Error('Счёт уже выставлен')
       return { ...order, invoice: { fileName: event.fileName, isPaid: false } }
     case 'invoicePaid':
       if (!order.invoice) throw new Error('Нельзя оплатить счёт, который не выставлен')

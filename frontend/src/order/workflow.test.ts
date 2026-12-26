@@ -86,6 +86,13 @@ describe('счёт', () => {
     },
   )
 
+  it('выставляется один раз, поэтому оплату нельзя сбросить повторным счётом', () => {
+    const paid = applyEvent(orderAt('confirmed'), { type: 'invoicePaid' })
+    expect(() => applyEvent(paid, { type: 'invoiceIssued', fileName: 'invoice.pdf' })).toThrow(
+      /уже выставлен/,
+    )
+  })
+
   it('нельзя оплатить, пока он не выставлен', () => {
     expect(() =>
       applyEvent(orderAt('matching', { invoice: null }), { type: 'invoicePaid' }),
